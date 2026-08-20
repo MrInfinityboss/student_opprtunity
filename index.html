@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Student Opportunity &amp; Participation Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="vendor/chart.umd.min.js"></script>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">SO</div>
+      <div class="brand-text">
+        <div class="brand-title">Student Opportunity</div>
+        <div class="brand-sub">Data Insights</div>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-item active" data-view="overview">
+        <span class="nav-icon">&#9635;</span> Overview
+      </button>
+      <button class="nav-item" data-view="signups">
+        <span class="nav-icon">&#9650;</span> Sign-Up Insights
+      </button>
+      <button class="nav-item" data-view="location">
+        <span class="nav-icon">&#9711;</span> Location &amp; Outreach
+      </button>
+      <button class="nav-item" data-view="scholarship">
+        <span class="nav-icon">&#9733;</span> Scholarships
+      </button>
+      <button class="nav-item" data-view="quality">
+        <span class="nav-icon">&#9888;</span> Data Quality
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="footer-label">Source</div>
+      <div class="footer-value">Opportunity_Data.xlsx</div>
+      <div class="footer-label" style="margin-top:10px;">Generated</div>
+      <div class="footer-value" id="generatedAt">—</div>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main class="main">
+
+    <header class="topbar">
+      <div>
+        <h1>Student Opportunity &amp; Participation Dashboard</h1>
+        <p class="subtitle">Insights into opportunity sign-ups, categories, outreach, and scholarships</p>
+      </div>
+      <div class="status-pill">
+        <span class="dot"></span> Analysis based on cleaned dataset
+      </div>
+    </header>
+
+    <!-- KPI CARDS -->
+    <section class="kpi-grid">
+      <div class="kpi-card accent">
+        <div class="kpi-icon">&#128101;</div>
+        <div class="kpi-label">Total Opportunities</div>
+        <div class="kpi-value" id="kpiTotalOpps">—</div>
+        <div class="kpi-note" id="kpiTotalOppsNote"></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon">&#9995;</div>
+        <div class="kpi-label">Tracked Sign-Ups</div>
+        <div class="kpi-value" id="kpiSignups">—</div>
+        <div class="kpi-note">Badge + not-started + dropout logs</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon">&#128218;</div>
+        <div class="kpi-label">Categories</div>
+        <div class="kpi-value" id="kpiCategories">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon">&#128188;</div>
+        <div class="kpi-label">Outreach Leads Tracked</div>
+        <div class="kpi-value" id="kpiEditors">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon">&#127942;</div>
+        <div class="kpi-label">Median Scholarship</div>
+        <div class="kpi-value" id="kpiScholarship">—</div>
+      </div>
+    </section>
+
+    <!-- Executive Highlights -->
+    <section class="highlights">
+      <div class="highlights-bar"></div>
+      <div class="highlights-body">
+        <h3>Key Highlights</h3>
+        <div class="highlights-grid">
+          <div>
+            <div class="h-label">Peak sign-up period</div>
+            <div class="h-value" id="hPeakMonth">—</div>
+          </div>
+          <div>
+            <div class="h-label">Leading category</div>
+            <div class="h-value" id="hTopCategory">—</div>
+          </div>
+          <div>
+            <div class="h-label">Dominant location mode</div>
+            <div class="h-value" id="hTopLocation">—</div>
+          </div>
+          <div>
+            <div class="h-label">Data cleaned of automation noise</div>
+            <div class="h-value" id="hDataQuality">—</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== VIEW: OVERVIEW ===== -->
+    <section class="view" id="view-overview">
+      <div class="grid-2">
+        <div class="panel panel-wide">
+          <div class="panel-head">
+            <h3>Application Trends Over Time</h3>
+            <span class="panel-sub">Opportunities created per month</span>
+          </div>
+          <canvas id="chartTrend" height="110"></canvas>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Category Distribution</h3>
+            <span class="panel-sub">Share of opportunities</span>
+          </div>
+          <canvas id="chartCategory" height="200"></canvas>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Approval Process</h3>
+            <span class="panel-sub">Auto-approved vs. manual review</span>
+          </div>
+          <canvas id="chartApproval" height="180"></canvas>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Duration Type</h3>
+            <span class="panel-sub">How opportunity length is measured</span>
+          </div>
+          <canvas id="chartDuration" height="180"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== VIEW: SIGNUPS ===== -->
+    <section class="view hidden" id="view-signups">
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Highest Sign-Ups</h3>
+            <span class="panel-sub">Top 10 opportunities by tracked sign-ups</span>
+          </div>
+          <div class="table-wrap"><table id="tableTop"><thead><tr><th>Opportunity</th><th>Category</th><th>Sign-ups</th></tr></thead><tbody></tbody></table></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Lowest Sign-Ups</h3>
+            <span class="panel-sub" id="lowestSub">Bottom 10 opportunities (excluding zero sign-ups)</span>
+          </div>
+          <div class="table-wrap"><table id="tableBottom"><thead><tr><th>Opportunity</th><th>Category</th><th>Sign-ups</th></tr></thead><tbody></tbody></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== VIEW: LOCATION & OUTREACH ===== -->
+    <section class="view hidden" id="view-location">
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Application Distribution by Location</h3>
+            <span class="panel-sub">Work mode of listed opportunities</span>
+          </div>
+          <canvas id="chartLocation" height="200"></canvas>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Outreach Channel Performance</h3>
+            <span class="panel-sub" id="outreachSub">Opportunities per outreach lead (current_editor)</span>
+          </div>
+          <canvas id="chartOutreach" height="200"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== VIEW: SCHOLARSHIPS ===== -->
+    <section class="view hidden" id="view-scholarship">
+      <div class="grid-2">
+        <div class="panel panel-wide">
+          <div class="panel-head">
+            <h3>Scholarship Distribution</h3>
+            <span class="panel-sub">Microscholarship award size (2 extreme outliers excluded)</span>
+          </div>
+          <canvas id="chartScholarshipHist" height="110"></canvas>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Median Award by Category</h3>
+            <span class="panel-sub">Typical scholarship, by category</span>
+          </div>
+          <canvas id="chartScholarshipCat" height="220"></canvas>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Excluded Outlier Awards</h3>
+          <span class="panel-sub">Removed from analysis above to avoid skewing category averages</span>
+        </div>
+        <div class="table-wrap"><table id="tableOutliers"><thead><tr><th>Opportunity</th><th>Category</th><th>Award</th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- ===== VIEW: DATA QUALITY ===== -->
+    <section class="view hidden" id="view-quality">
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Data Quality Summary</h3>
+          <span class="panel-sub">What was cleaned, and why the numbers above are trustworthy</span>
+        </div>
+        <div class="dq-grid" id="dqGrid"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Methodology Notes</h3>
+        </div>
+        <ul class="method-list">
+          <li><strong>Automation/QA rows excluded:</strong> Names containing "test"/"automation"/"wishlist", epoch-timestamp suffixes, or Faker-generated Latin filler text were removed before analysis — they are internal test records, not real opportunities.</li>
+          <li><strong>Sign-up proxy:</strong> No dedicated "signups" table exists in the source data. Sign-ups are approximated by summing each opportunity's Badge, Not-Started, and Dropout transaction log entries.</li>
+          <li><strong>Outreach channel:</strong> <code>current_editor</code> is used as a proxy for outreach lead/channel. Coverage is low — treat rankings as directional, not conclusive.</li>
+          <li><strong>Scholarship outliers:</strong> Two single-row awards (&#36;10,000,000 and &#36;500,000,000) were excluded from distribution and mean calculations as they are almost certainly data-entry errors, not genuine awards.</li>
+          <li><strong>Location:</strong> Values are standardized into WFH, WFM, blank, invalid, placeholder-text, or named-location buckets rather than treated as free text.</li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script src="data.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
